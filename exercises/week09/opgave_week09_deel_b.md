@@ -45,7 +45,8 @@ We minimaliseren de som van de kwadratische afwijkingen:
 met `N` de nutriëntmatrix (3 variabelen, 3 macro's) en `x = [x_B, x_K, x_A]`.
 
 ### Stap 1: matrices opstellen
-Merk op dat `||t - Nx||² = xᵀ Nᵀ N x - 2 tᵀ N x + const`, dus:
+Merk op dat `||t - Nx||² = xᵀ Nᵀ N x - 2 tᵀ N x + const`, dus (`N` speelt hier de
+rol van meetmatrix `M` uit het stappenplan):
 
 ```
 P = 2 · (Nᵀ N)
@@ -104,13 +105,16 @@ met `x = [k, s, u, l, b]`.
 
 ### Stap 1: matrices opstellen
 
-Elke afstand (`k-8`, `s-6`, ...) telt apart, dus de matrix `A` in `||A x - t||²`
+Elke afstand (`k-8`, `s-6`, ...) telt apart, dus de meetmatrix `M` in `||M x - t||²`
 is hier gewoon de eenheidsmatrix `I`. Zoals in het stappenplan voor type 2:
 
 ```
-P = 2 · AᵀA = 2 · I
-q = -2 · Aᵀt = -2 · t
+P = 2 · MᵀM = 2 · I
+q = -2 · Mᵀt = -2 · t
 ```
+
+> `M` is hier de meetmatrix uit het stappenplan (toevallig `I`). De constraintmatrix
+> `A` voor de randvoorwaarden in stap 2 (grenzen en `som = 25`) staat hier apart.
 
 Implementeer `verdeling_matrices(doelen)` die `(P, q)` teruggeeft.
 

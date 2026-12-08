@@ -56,34 +56,39 @@ Waar het om draait:
 | ingredient | waarde |
 |---|---|
 | vraag | afwijking ten opzichte van een doelvector `b` zo klein mogelijk |
-| kost | `min ‖A x − b‖²` |
-| P | `2 · AᵀA` |
-| q | `−2 · Aᵀb` |
+| kost | `min ‖M x − b‖²` |
+| P | `2 · MᵀM` |
+| q | `−2 · Mᵀb` |
 | valkuil | de factor 2 vergeten (die volgt uit de ½ in de algemene vorm) |
 
 Uitgewerkte afleiding:
 
 ```
-‖A x − b‖² = xᵀ AᵀA x − 2 bᵀA x + bᵀb
+‖M x − b‖² = xᵀ MᵀM x − 2 bᵀM x + bᵀb
 ```
 De constante `bᵀb` verandert het optimum niet. De algemene vorm gebruikt ½, dus:
 
 ```
-P = 2 · AᵀA        en        q = −2 · Aᵀb
+P = 2 · MᵀM        en        q = −2 · Mᵀb
 ```
 
 Wil je elke macro/zoveel zwaar laten meetellen, zet je gewichten in een diagonaalmatrix
 `W`:
 
 ```
-P = 2 · Aᵀ W A     en        q = −2 · Aᵀ W b
+P = 2 · Mᵀ W M     en        q = −2 · Mᵀ W b
 ```
+
+> **Let op:** de meetmatrix `M` is niet de constraintmatrix `A` uit `l ≤ A x ≤ u`.
+> `M` koppelt x aan de doelen `b` en levert via `MᵀM` de matrices P en q.
+> `A` legt randvoorwaarden op en komt enkel voor in `l ≤ A x ≤ u`. Twee
+> verschillende rollen, ook als de getallen toevallig samenvallen.
 
 Voorbeeld uit het labo, de macronutriënten. De nutriëntmatrix `N` (één rij per macro,
 één kolom per ingrediënt) en de doelen `t = [37, 41, 20]`:
 
 ```
-min ‖N x − t‖²   →   P = 2 · NᵀN    q = −2 · Nᵀt
+min ‖N x − t‖²   →   P = 2 · NᵀN    q = −2 · Nᵀt   # N is hier de meetmatrix M
 ```
 
 Daarbovenop komen de randvoorwaarden: x ≥ 0, een som-rij `x_B + x_K + x_A = 7`

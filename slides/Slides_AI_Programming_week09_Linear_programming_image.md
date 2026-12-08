@@ -8,7 +8,7 @@ html: true
 
 <!-- _class: title-slide -->
 
-# Linear Programming
+# Linear & Quadratic Programming
 
 ---
 
@@ -126,7 +126,7 @@ $$l \leq Ax \leq u, \qquad A = \begin{pmatrix} 1&1&1\\ 2&4&4\\ 0&1&2 \end{pmatri
 | voeten | 38 | 38 |
 | hoorns | 5 | $+\infty$ |
 
-- Elke (in)gelijking wordt een rij in A
+- Elke vergelijking (of ongelijkheid) wordt een rij in A
 - Zo'n systeem heeft vaak meerdere oplossingen
 
 ---
@@ -161,6 +161,7 @@ $$\min_x \frac{1}{2}x^TPx + q^Tx \qquad \text{met } l \leq Ax \leq u$$
 
 - P en q liggen vast door het probleem en bepalen de kostfunctie
 - l en u zijn de onder- en bovengrenzen van de constraints
+- A bepaalt de ongelijkheden en gelijkheden van de constraints
 
 ---
 
@@ -180,8 +181,8 @@ De juiste kost hangt af van de vraag in de opgave:
 | vraag | kostfunctie | P | q |
 |---|---|---|---|
 | winst maken | $\min -\text{winst}(x)$ | $0$ | $-\text{winst}$ |
-| zo dicht mogelijk | $\min \frac{1}{2}\|Ax-b\|^2$ | $A^TA$ | $-A^Tb$ |
-| gewogen dichtstbij | $\min \frac{1}{2}\|Ax-b\|_W^2$ | $A^TWA$ | $-A^TWb$ |
+| zo dicht mogelijk | $\min \|Mx-b\|^2$ | $2M^TM$ | $-2M^Tb$ |
+| gewogen dichtstbij | $\min \|Mx-b\|_W^2$ | $2M^TWM$ | $-2M^TWb$ |
 
 ---
 
@@ -226,22 +227,22 @@ $$A = \begin{pmatrix} 2&1\\ 1&3\\ 1&0\\ 0&1 \end{pmatrix}, \quad l = \begin{pmat
 
 - Een exacte oplossing bestaat niet altijd (conflicten, ruis of meer metingen dan variabelen)
 - We zoeken dan de oplossing die het dichtst bij alle voorwaarden ligt
-- Dat is de kwadratische (euclidische) afstand tussen $Ax$ en $b$:
+- Dat is de kwadratische (euclidische) afstand tussen $Mx$ en $b$:
 
-$$\min_x \|Ax-b\|^2 = \min_x (Ax-b)^T(Ax-b)$$
+$$\min_x \|Mx-b\|^2 = \min_x (Mx-b)^T(Mx-b)$$
 
 ---
 
 ## Kostfunctie 2: uitwerken
 
-$$(Ax-b)^T(Ax-b) = x^TA^TAx - 2b^TAx + b^Tb$$
+$$(Mx-b)^T(Mx-b) = x^TM^TMx - 2b^TMx + b^Tb$$
 
 - De constante $b^Tb$ verandert het optimum niet
-- Min $\|Ax-b\|^2$ heeft hetzelfde optimum als min $\frac{1}{2}\|Ax-b\|^2$:
+- Deze vorm moet passen bij $\frac{1}{2}x^TPx + q^Tx$, vandaar de factor 2:
 
-$$\frac{1}{2}x^T(A^TA)x - (A^Tb)^Tx = \frac{1}{2}x^TPx + q^Tx$$
+$$\frac{1}{2}x^T(2M^TM)x - (2M^Tb)^Tx = \frac{1}{2}x^TPx + q^Tx$$
 
-$$\boxed{P = A^TA \qquad \text{en} \qquad q = -A^Tb}$$
+$$\boxed{P = 2M^TM \qquad \text{en} \qquad q = -2M^Tb}$$
 
 ---
 
@@ -249,9 +250,15 @@ $$\boxed{P = A^TA \qquad \text{en} \qquad q = -A^Tb}$$
 
 De boerderij, maar de hoornmeting klopt niet meer: $b = (12, 38, 6)$
 
-$$P = A^TA = \begin{pmatrix} 5&9&9\\ 9&18&19\\ 9&19&21 \end{pmatrix}$$
+De meetmatrix $M$ koppelt x aan de drie metingen (hoofden, voeten, hoorns):
 
-$$q = -A^Tb = \begin{pmatrix} -88\\ -170\\ -176 \end{pmatrix}$$
+$$M = \begin{pmatrix} 1&1&1\\ 2&4&4\\ 0&1&2 \end{pmatrix}$$
+
+$$P = 2M^TM = 2\begin{pmatrix} 5&9&9\\ 9&18&19\\ 9&19&21 \end{pmatrix} = \begin{pmatrix} 10&18&18\\ 18&36&38\\ 18&38&42 \end{pmatrix}$$
+
+$$q = -2M^Tb = \begin{pmatrix} -176\\ -340\\ -352 \end{pmatrix}$$
+
+> De getallen van M vallen hier toevallig samen met de constraintmatrix A van de boerderij, maar M (meetmatrix) en A (constraints) zijn conceptueel verschillende matrices.
 
 - P en q invullen in OSQP geeft de beste benadering van alle voorwaarden
 
@@ -259,10 +266,10 @@ $$q = -A^Tb = \begin{pmatrix} -88\\ -170\\ -176 \end{pmatrix}$$
 
 ## Kostfunctie 2: gewogen versie
 
-- Elke constraint heeft zijn eigen nauwkeurigheid
+- Elke meting heeft zijn eigen nauwkeurigheid
 - Gewichten zetten we in een diagonaalmatrix W:
 
-$$P = A^TWA, \qquad q = -A^TWb$$
+$$P = 2M^TWM, \qquad q = -2M^TWb$$
 
 - Betrouwbare meting: hoog gewicht, onbetrouwbare meting: laag gewicht (relaxatie)
 - In het labo: min $w^T\Sigma w$ bij de portefeuille, ook een kwadratische kost
@@ -275,7 +282,7 @@ Stappenplan:
 
 1. Variabelen: wat wil je weten? elk getal wordt een kolom in x, bv. k, n en g
 2. Constraints: elke voorwaarde wordt een rij in A met $l \leq Ax \leq u$
-3. Kostfunctie: winst wordt $-\text{winst}$ (q), dichtstbij wordt $A^TA$ (P)
+3. Kostfunctie: winst wordt $-\text{winst}$ (q), dichtstbij wordt $2M^TM$ (P)
 4. Controle: aantal kolommen van A = aantal variabelen, aantal rijen = aantal voorwaarden
 
 > Kippen: 3 variabelen en 3 voorwaarden, fabriek: 2 variabelen en 4 voorwaarden
@@ -454,7 +461,7 @@ Macroscopische modellen bekijken we vanuit drie invalshoeken:
 
 - Continue problemen lossen we op als kwadratische optimalisatie
 - Algemene vorm: min $\frac{1}{2}x^TPx + q^Tx$ met $l \leq Ax \leq u$
-- Kostfunctie winst: $q = -\text{winst}$ en $P = 0$, kostfunctie dichtstbij: $P = A^TA$ en $q = -A^Tb$
+- Kostfunctie winst: $q = -\text{winst}$ en $P = 0$, kostfunctie dichtstbij: $P = 2M^TM$ en $q = -2M^Tb$
 - Stappenplan: variabelen, constraints, kostfunctie en controle
 - OSQP lost op, jij bouwt de matrices
 - Data fusion in de verkeerskunde is zo'n optimalisatiemodel
